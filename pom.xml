@@ -102,6 +102,7 @@
     </dependencies>
 
     <build>
+        <defaultGoal>spring-boot:run</defaultGoal>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
@@ -121,6 +122,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <jvmArguments>${jinfer.jvm.args}</jvmArguments>
+                    <optimizedLaunch>false</optimizedLaunch>
                 </configuration>
             </plugin>
         </plugins>
