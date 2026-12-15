@@ -1,0 +1,42 @@
+/* Aura theme matched to the Qxotic palette (https://qxotic.ai/) and the agentic-loop diagram
+   (docs/agentic-loop.svg): warm paper and ink neutrals, a rust accent, and one muted hue per role.
+   Each role color has a light and a dark variant; text on its tint stays at WCAG AA or better. */
+
+html {
+  /* Qxotic paper and ink */
+  --aura-background-color-light: #f4ead8;   /* --paper */
+  --aura-background-color-dark: #1e1915;
+  --aura-neutral-light: #2a221c;            /* --ink, also the diagram text */
+  --aura-neutral-dark: #efe4d2;
+  --aura-accent-color-light: #a13f2e;       /* Qxotic rust, primary buttons and focus */
+  --aura-accent-color-dark: #d1563d;
+  --aura-base-font-size: 16;                /* larger text for an educational app */
+  --aura-font-family: var(--aura-font-family-system); /* the diagram uses system-ui too */
+
+  /* One color per role in the loop. The diagram uses the same hues (strokes) with
+     lighter tints for fills and darker shades for text. */
+  --loop-user:  light-dark(#4f7396, #8fb0cf); /* slate blue: the person asking */
+  --loop-llm:   light-dark(#a13f2e, #e07a62); /* rust: the model, Qxotic's own color */
+  --loop-tool:  light-dark(#a8741a, #d9a55a); /* ochre: plain functions the agent runs */
+  --loop-final: light-dark(#5c7a52, #a8c1a0); /* olive: the answer going back */
+  --loop-agent: light-dark(#8a7a66, #a89a87); /* warm grey: the loop itself */
+  --loop-error: light-dark(#a3324f, #e0708a); /* raspberry, kept apart from the rust LLM */
+
+  /* Aura's named hues follow the same palette, so badges and notifications fit in. Plain colors
+     here: Aura derives its light and dark shades from them with relative color syntax. */
+  --aura-blue: #4f7396;
+  --aura-green: #5c7a52;
+  --aura-orange: #a8741a;
+  --aura-red: #a3324f;
+  --aura-yellow: #b08a2a;
+  --aura-purple: #7b5579;
+}
+
+/* Neutral secondary/default buttons */
+:is(vaadin-button, vaadin-menu-bar-button, vaadin-upload-button):not([theme~="primary"], [theme~="tertiary"]) {
+  --aura-accent-color-dark: var(--aura-neutral);
+  --aura-accent-color-light: var(--aura-neutral);
+  --vaadin-button-background: var(--vaadin-background-container);
+  --vaadin-button-border-color: transparent;
+  --vaadin-button-shadow: none;
+}

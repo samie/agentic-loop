@@ -2,25 +2,34 @@ package com.example.agentdemo.ui.demo.timeline.cards;
 
 import com.example.agentdemo.ui.LoopStage;
 import com.vaadin.flow.component.Composite;
-import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.popover.PopoverPosition;
 
-public class StageBadge extends Composite<Badge> {
+/**
+ * A card title that starts with the stage number (① … ⑥). The whole title opens a popover that
+ * shows where this step is in the loop diagram.
+ */
+public class StageTitle extends Composite<Span> {
 
     private final LoopStage stage;
     private final Popover whereInTheLoop = new Popover();
 
-    public StageBadge(LoopStage stage) {
+    public StageTitle(LoopStage stage, String title) {
         this.stage = stage;
-        Badge badge = getContent();
-        badge.setText(stage.badge());
-        badge.addClassName("stage-badge");
-        badge.getElement().setAttribute("tabindex", "0");
-        badge.getElement().setAttribute("aria-label",
-                stage.badge() + " " + stage.title() + ": show where this step is in the loop");
+        Span number = new Span(stage.badge());
+        number.addClassName("stage-number");
+        number.getElement().setAttribute("aria-hidden", "true");
 
-        whereInTheLoop.setTarget(badge);
+        Span heading = getContent();
+        heading.addClassName("stage-title");
+        heading.add(number, new Span(title));
+        heading.getElement().setAttribute("tabindex", "0");
+        heading.getElement().setAttribute("role", "button");
+        heading.getElement().setAttribute("aria-label",
+                stage.badge() + " " + title + ": show where this step is in the loop");
+
+        whereInTheLoop.setTarget(heading);
         whereInTheLoop.setOpenOnHover(true);
         whereInTheLoop.setOpenOnFocus(true);
         whereInTheLoop.setOpenOnClick(true);
@@ -30,11 +39,6 @@ public class StageBadge extends Composite<Badge> {
         whereInTheLoop.addOpenedChangeListener(e -> {
             if (e.isOpened()) showTheOverviewOnFirstOpen();
         });
-    }
-
-    @Override
-    protected Badge initContent() {
-        return new Badge();
     }
 
     private void showTheOverviewOnFirstOpen() {

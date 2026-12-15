@@ -22,8 +22,11 @@ public abstract class LoopCard extends Composite<Card> {
         card.addClassNames("loop-card", role.className());
         card.addThemeVariants(CardVariant.OUTLINED);
         card.setWidthFull();
-        if (stage != null) card.setHeaderPrefix(new StageBadge(stage));
-        card.setTitle(title);
+        if (stage != null) {
+            card.setTitle(new StageTitle(stage, title));
+        } else {
+            card.setTitle(title);
+        }
         if (!flow.isEmpty()) card.setHeaderSuffix(flowLabel(flow));
         explanation.addClassName("loop-card-explanation");
         explanation.setVisible(false);

@@ -1,10 +1,12 @@
-.loop-role-user     { --role-color: var(--aura-blue); }
-.loop-role-agent    { --role-color: color-mix(in srgb, var(--aura-neutral) 60%, transparent); }
-.loop-role-llm      { --role-color: var(--aura-purple); }
-.loop-role-thinking { --role-color: var(--aura-neutral); }
-.loop-role-tool     { --role-color: var(--aura-orange); }
-.loop-role-final    { --role-color: var(--aura-green); }
-.loop-role-error    { --role-color: var(--aura-red); }
+@import "diagram-palette.css";
+
+.loop-role-user     { --role-color: var(--loop-user); }
+.loop-role-agent    { --role-color: var(--loop-agent); }
+.loop-role-llm      { --role-color: var(--loop-llm); }
+.loop-role-thinking { --role-color: var(--loop-agent); }
+.loop-role-tool     { --role-color: var(--loop-tool); }
+.loop-role-final    { --role-color: var(--loop-final); }
+.loop-role-error    { --role-color: var(--loop-error); }
 
 .main-view {
   max-width: 1100px;
@@ -50,8 +52,8 @@
 .legend-chip {
   font-size: var(--aura-font-size-xs);
   padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--role-color) 40%, transparent);
-  background: color-mix(in srgb, var(--role-color) 8%, var(--aura-surface-color-solid));
+  border: 1px solid color-mix(in srgb, var(--role-color) 55%, transparent);
+  background: color-mix(in srgb, var(--role-color) 14%, var(--aura-surface-color-solid));
   border-radius: var(--vaadin-radius-m);
 }
 
@@ -99,14 +101,14 @@
 }
 
 vaadin-card.loop-card {
-  --vaadin-card-background: color-mix(in srgb, var(--role-color) 8%, var(--aura-surface-color-solid));
-  --vaadin-card-border-color: color-mix(in srgb, var(--role-color) 40%, transparent);
+  --vaadin-card-background: color-mix(in srgb, var(--role-color) 12%, var(--aura-surface-color-solid));
+  --vaadin-card-border-color: color-mix(in srgb, var(--role-color) 55%, transparent);
   --vaadin-card-border-width: 1px;
   --vaadin-card-border-radius: var(--vaadin-radius-m);
   --vaadin-card-shadow: none;
   --vaadin-card-padding: var(--vaadin-padding-s) var(--vaadin-padding-m);
   --vaadin-card-gap: var(--vaadin-gap-xs);
-  --vaadin-card-title-font-size: var(--aura-font-size-m);
+  --vaadin-card-title-font-size: calc(var(--aura-font-size-m) * 1.5);
   --vaadin-card-title-font-weight: 600;
 }
 
@@ -116,18 +118,39 @@ vaadin-card.loop-card.loop-role-thinking {
 
 vaadin-card.loop-card-compact {
   --vaadin-card-padding: var(--vaadin-padding-xs) var(--vaadin-padding-m);
-  --vaadin-card-title-font-size: var(--aura-font-size-s);
+  --vaadin-card-title-font-size: var(--aura-font-size-m); /* one-line notes, not big headings */
   font-size: var(--aura-font-size-s);
 }
 
-.stage-badge {
-  font-weight: 600;
-  cursor: help;
+/* A compact card that is a numbered stage keeps the large stage title */
+vaadin-card.loop-card-compact:has(.stage-title) {
+  --vaadin-card-title-font-size: calc(var(--aura-font-size-s) * 1.5);
 }
 
-.stage-badge:focus-visible {
+/* Card title with the stage number (① … ⑥). The number is the learner's main clue for matching
+   a card to the diagram, so it is shown large. The whole title opens the "where in the loop" popover. */
+.stage-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  cursor: help;
+  border-radius: var(--vaadin-radius-s);
+}
+
+.stage-title:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.stage-title:focus-visible {
   outline: 2px solid var(--vaadin-focus-ring-color, var(--aura-accent-color));
   outline-offset: 2px;
+}
+
+.stage-number {
+  font-size: calc(var(--aura-font-size-xl) * 2.4);
+  line-height: 1;
+  color: var(--role-color, inherit); /* same hue as the matching part of the diagram */
 }
 
 .stage-overview {
@@ -160,7 +183,7 @@ vaadin-card.loop-card-compact {
   width: 100%;
   border-radius: var(--vaadin-radius-m);
   overflow: hidden;
-  background: #fff;
+  background: #fcf8f1; /* the diagram's own canvas, also in dark mode */
 }
 
 .loop-diagram svg {
@@ -287,4 +310,37 @@ vaadin-card.loop-card-compact {
   padding-left: var(--vaadin-padding-s);
   background: color-mix(in srgb, var(--aura-accent-color) 8%, transparent);
   border-radius: var(--vaadin-radius-s);
+}
+
+/* Panels appear slowly so learners can follow each step of the loop. */
+@keyframes panel-appear {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Each new card in the timeline (request, thinking, tool call, observation, answer) */
+vaadin-card.loop-card,
+.timeline-heading,
+.summary-table-scroller {
+  animation: panel-appear 0.9s ease-out both;
+}
+
+/* Content of the LLM and Agent settings panels when opened */
+vaadin-details[opened] > :not([slot="summary"]) {
+  animation: panel-appear 0.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  vaadin-card.loop-card,
+  .timeline-heading,
+  .summary-table-scroller,
+  vaadin-details[opened] > :not([slot="summary"]) {
+    animation: none;
+  }
 }

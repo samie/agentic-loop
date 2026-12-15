@@ -212,7 +212,7 @@ Each part of the screen is its own component, named after what it shows:
 | `demo/settings/LlmSettingsPanel`, `AgentSettingsPanel` | the two settings panels |
 | `demo/PresetBar` with `demo/QuestionPreset`, `demo/settings/SystemPromptPreset` | the example questions under the question box and the system prompt presets |
 | `demo/timeline/Timeline` → `QuestionRun` → `LoopStepSection` | the conversation, one question, one loop step |
-| `demo/timeline/cards/StageBadge`, `StageOverview`, `ui/LoopDiagram` | the ①–⑥ number, its popover, and the inline diagram that dims all but one step (`data-stages` groups in `docs/agentic-loop.svg`) |
+| `demo/timeline/cards/StageTitle`, `StageOverview`, `ui/LoopDiagram` | the card title with its ①–⑥ number, its popover, and the inline diagram that dims all but one step (`data-stages` groups in `docs/agentic-loop.svg`) |
 | `demo/timeline/cards/*Card` | one card per event: `QuestionCard`, `RequestCard`, `ThinkingCard`, `ResponseCard`, `DecisionCard`, `ToolCallCard`, `ObservationCard`, `StepStatsCard`, `FinalAnswerCard`, `ErrorCard`, `LoopSummaryCard` |
 
 `QuestionRun` is the `Agent.Listener`: it receives the loop's events on the agent's thread and
