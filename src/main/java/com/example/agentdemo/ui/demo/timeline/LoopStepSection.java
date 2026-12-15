@@ -24,14 +24,15 @@ public class LoopStepSection extends Composite<Div> {
         return streaming;
     }
 
-    void show(LoopCard card) {
+    /** Adds a card at the end. The first card from the model takes the place of the waiting line. */
+    <C extends LoopCard> C show(C card) {
         Div section = getContent();
         if (waiting.getParent().isPresent()) {
-            section.addComponentAtIndex(section.indexOf(waiting), card);
+            section.replace(waiting, card);
         } else {
             section.add(card);
         }
-        card.scrollIntoView();
+        return card;
     }
 
     void waitForTheModel() {
@@ -39,6 +40,11 @@ public class LoopStepSection extends Composite<Div> {
                 : "⏳ The model is reading the prompt and generating its reply. Streaming is off, "
                         + "so nothing appears until the reply is complete…");
         getContent().add(waiting);
+    }
+
+    /** The reply is complete; the waiting line stays until the response card takes its place. */
+    void replyArrived() {
+        waiting.setText("✓ The model has replied.");
     }
 
     void stopWaiting() {

@@ -212,11 +212,14 @@ Each part of the screen is its own component, named after what it shows:
 | `demo/settings/LlmSettingsPanel`, `AgentSettingsPanel` | the two settings panels |
 | `demo/PresetBar` with `demo/QuestionPreset`, `demo/settings/SystemPromptPreset` | the example questions under the question box and the system prompt presets |
 | `demo/timeline/Timeline` → `QuestionRun` → `LoopStepSection` | the conversation, one question, one loop step |
+| `META-INF/resources/timeline-follow.js` | keeps the newest card in view while the reader is at the bottom; scrolling up to read stops it |
 | `demo/timeline/cards/StageTitle`, `StageOverview`, `ui/LoopDiagram` | the card title with its ①–⑥ number, its popover, and the inline diagram that dims all but one step (`data-stages` groups in `docs/agentic-loop.svg`) |
 | `demo/timeline/cards/*Card` | one card per event: `QuestionCard`, `RequestCard`, `ThinkingCard`, `ResponseCard`, `DecisionCard`, `ToolCallCard`, `ObservationCard`, `StepStatsCard`, `FinalAnswerCard`, `ErrorCard`, `LoopSummaryCard` |
 
 `QuestionRun` is the `Agent.Listener`: it receives the loop's events on the agent's thread and
-adds the matching cards in the browser. The model state (`ModelService.state()`) and whether a
+adds the matching cards in the browser. It paces them: each card stays alone for its reading time
+(longer for more text, scaled by the "Reveal speed" agent setting) before the next appears, and
+those pauses are left out of every timing shown. The model state (`ModelService.state()`) and whether a
 question is running are signals; the controls bind to them.
 
 To look at the UI without a model (no download, no Vector API needed), run it with a

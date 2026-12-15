@@ -219,6 +219,9 @@ vaadin-card.loop-card-compact:has(.stage-title) {
 .thinking-text {
   font-style: italic;
   white-space: pre-wrap;
+  /* Long reasoning scrolls inside the card (kept at its newest line) instead of pushing the page */
+  max-height: 12em;
+  overflow: auto;
 }
 
 .data {
@@ -316,7 +319,7 @@ vaadin-card.loop-card-compact:has(.stage-title) {
 @keyframes panel-appear {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -324,11 +327,12 @@ vaadin-card.loop-card-compact:has(.stage-title) {
   }
 }
 
-/* Each new card in the timeline (request, thinking, tool call, observation, answer) */
+/* Each new card in the timeline (request, thinking, tool call, observation, answer). The delay lets
+   the page finish scrolling to the card's place first, so only one thing moves at a time. */
 vaadin-card.loop-card,
 .timeline-heading,
 .summary-table-scroller {
-  animation: panel-appear 0.9s ease-out both;
+  animation: panel-appear 0.7s ease-out 0.3s both;
 }
 
 /* Content of the LLM and Agent settings panels when opened */

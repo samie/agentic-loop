@@ -12,16 +12,25 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.tabs.TabSheet;
+import java.time.Duration;
 
 public abstract class LoopCard extends Composite<Card> {
 
+    private static final Duration MIN_READING_TIME = Duration.ofMillis(1500);
+    private static final Duration MAX_READING_TIME = Duration.ofSeconds(5);
+    private static final Duration PER_LINE = Duration.ofMillis(40);
+    private static final int CHARS_PER_LINE = 100;
+
     private final Div explanation = new Div();
+    private long readingLines;
+    private long readingChars;
 
     protected LoopCard(LoopRole role, LoopStage stage, String title, String flow) {
         Card card = getContent();
         card.addClassNames("loop-card", role.className());
         card.addThemeVariants(CardVariant.OUTLINED);
         card.setWidthFull();
+        countBlockForReading(title);
         if (stage != null) {
             card.setTitle(new StageTitle(stage, title));
         } else {
@@ -42,7 +51,34 @@ public abstract class LoopCard extends Composite<Card> {
         return new Card();
     }
 
+    /**
+     * Roughly how long a learner needs before the next card appears: a short pause for a one-line
+     * card, longer for a card full of JSON, never so long that the demo stalls.
+     */
+    public Duration readingTime() {
+        long lines = readingLines + readingChars / CHARS_PER_LINE;
+        Duration time = MIN_READING_TIME.plus(PER_LINE.multipliedBy(lines));
+        return time.compareTo(MAX_READING_TIME) > 0 ? MAX_READING_TIME : time;
+    }
+
+    /**
+     * Counts text shown on this card towards its reading time; also for text that streams in piece
+     * by piece. The helpers below call it.
+     */
+    protected void countForReading(String text) {
+        if (text == null) return;
+        readingChars += text.length();
+        readingLines += text.chars().filter(c -> c == '\n').count();
+    }
+
+    /** Counts a separate block of text (a paragraph, a code block): at least one line of its own. */
+    protected void countBlockForReading(String text) {
+        readingLines++;
+        countForReading(text);
+    }
+
     protected void explain(String text) {
+        countBlockForReading(text);
         explanation.setText(text);
         explanation.setVisible(true);
     }
@@ -55,7 +91,8 @@ public abstract class LoopCard extends Composite<Card> {
         getContent().addClassName("loop-card-compact");
     }
 
-    protected static Pre dataBlock(String text) {
+    protected Pre dataBlock(String text) {
+        countBlockForReading(text);
         Pre pre = new Pre(text == null ? "(not available)" : text);
         pre.addClassName("data");
         return pre;
@@ -76,7 +113,7 @@ public abstract class LoopCard extends Composite<Card> {
         return tabs;
     }
 
-    protected static Div newPartWithFullToggle(String newLabel, String newPart, String fullLabel, String full) {
+    protected Div newPartWithFullToggle(String newLabel, String newPart, String fullLabel, String full) {
         Div label = dataLabel(newLabel);
         Pre text = dataBlock(newPart);
         Button toggle = new Button(fullLabel);

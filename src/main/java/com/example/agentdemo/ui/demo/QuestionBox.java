@@ -1,5 +1,6 @@
 package com.example.agentdemo.ui.demo;
 
+import com.vaadin.flow.component.FocusOption;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.button.Button;
@@ -70,7 +71,8 @@ public class QuestionBox extends Composite<Div> {
     private void focusTheQuestionWhenReadyAgain(Signal<Boolean> ready) {
         Signal.effect(question, context -> {
             boolean isReady = ready.get();
-            if (isReady && !context.isInitialRun()) question.focus();
+            // Focus for typing the next question, but keep the page at the end of the finished run.
+            if (isReady && !context.isInitialRun()) question.focus(FocusOption.PreventScroll.ENABLED);
         });
     }
 }

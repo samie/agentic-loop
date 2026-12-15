@@ -7,6 +7,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.signals.Signal;
@@ -20,6 +21,7 @@ public class AgentSettingsPanel extends Composite<Details> {
     private final IntegerField maxSteps = new IntegerField("Max loop steps");
     private final CheckboxGroup<String> tools = new CheckboxGroup<>("Tools the model may call");
     private final Checkbox stream = new Checkbox("Stream the reply");
+    private final RadioButtonGroup<Pace> pace = new RadioButtonGroup<>("Reveal speed");
 
     public AgentSettingsPanel(Consumer<Set<String>> onToolsChanged) {
         systemPrompt.setHelperText("The first message of every conversation. Edits apply to the next request.");
@@ -34,6 +36,10 @@ public class AgentSettingsPanel extends Composite<Details> {
         tools.addValueChangeListener(e -> onToolsChanged.accept(e.getValue()));
         stream.setHelperText("Show the reply token by token while the model writes it (OpenAI \"stream\": true). "
                 + "Off: nothing appears until the reply is complete.");
+        pace.setItems(Pace.values());
+        pace.setItemLabelGenerator(Pace::label);
+        pace.setHelperText("How long each box stays before the next one appears. "
+                + "Doesn't change how fast the model runs.");
 
         PresetBar<SystemPromptPreset> presets =
                 new PresetBar<>("System prompt presets:", SystemPromptPreset.ALL, this::apply);
@@ -45,7 +51,8 @@ public class AgentSettingsPanel extends Composite<Details> {
         panel.setWidthFull();
         panel.add(
                 new SettingsSection("System prompt").withFullWidthField(systemPrompt).withFooter(presets),
-                new SettingsSection("Loop and tools").withField(maxSteps, 1).withField(tools, 2).withFullWidthField(stream),
+                new SettingsSection("Loop and tools").withField(maxSteps, 1).withField(tools, 2).withFullWidthField(stream)
+                        .withFullWidthField(pace),
                 reset);
         reset();
     }
@@ -55,7 +62,8 @@ public class AgentSettingsPanel extends Composite<Details> {
                 systemPrompt.getValue().isBlank() ? AgentConfig.DEFAULT_SYSTEM_PROMPT : systemPrompt.getValue(),
                 maxSteps.getValue() == null ? AgentConfig.DEFAULT_MAX_STEPS : maxSteps.getValue(),
                 Set.copyOf(tools.getValue()),
-                stream.getValue());
+                stream.getValue(),
+                pace.getValue() == null ? Pace.NORMAL : pace.getValue());
     }
 
     public void bindEditable(Signal<Boolean> editable) {
@@ -72,6 +80,7 @@ public class AgentSettingsPanel extends Composite<Details> {
         maxSteps.setValue(AgentConfig.DEFAULT_MAX_STEPS);
         enableAllTools();
         stream.setValue(true);
+        pace.setValue(Pace.NORMAL);
     }
 
     private void enableAllTools() {

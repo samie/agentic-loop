@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public record AgentConfig(String systemPrompt, int maxSteps, Set<String> toolNames, boolean stream) {
+public record AgentConfig(String systemPrompt, int maxSteps, Set<String> toolNames, boolean stream, Pace pace) {
 
     public static final String DEFAULT_SYSTEM_PROMPT = """
             You are a helpful assistant. Use the available tools whenever they help:

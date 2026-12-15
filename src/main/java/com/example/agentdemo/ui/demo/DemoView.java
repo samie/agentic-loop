@@ -77,7 +77,7 @@ public class DemoView extends Composite<VerticalLayout> {
         ChatOptions options = llmSettings.options(config.stream());
         ModelService.ModelOption option = models.state().peek().option();
         ModelInUse model = new ModelInUse(option.ref(), llm.recommended(), option.remote());
-        QuestionRun run = timeline.startQuestion(question, model);
+        QuestionRun run = timeline.startQuestion(question, model, config.pace());
         running.set(true);
         runTheLoopInTheBackground(agent, question, options, run);
     }

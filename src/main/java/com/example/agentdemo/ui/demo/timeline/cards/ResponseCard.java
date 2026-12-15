@@ -26,6 +26,7 @@ public class ResponseCard extends LoopCard {
                     : "Answer text (streaming off: it arrived all at once)"), answer);
             delta = delta.stripLeading();
         }
+        countForReading(delta);
         answer.appendContent(delta);
     }
 

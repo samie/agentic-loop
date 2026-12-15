@@ -9,6 +9,7 @@ public class FinalAnswerCard extends LoopCard {
     public FinalAnswerCard(String answer) {
         super(LoopRole.FINAL, LoopStage.FINAL_ANSWER, "Final answer", "agent → user");
         explain("The model's last reply had no tool calls, so the agent shows its content to the user.");
+        countBlockForReading(answer);
         addContent(new Markdown(answer));
     }
 }

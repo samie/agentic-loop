@@ -13,6 +13,7 @@ public class ThinkingCard extends LoopCard {
         explain("The model reasons before it answers. It is separate from the answer: "
                 + "show it, but don't parse it. It is not sent back in later requests.");
         thoughts.addClassName("thinking-text");
+        thoughts.getElement().setAttribute("data-follow", ""); // timeline-follow.js keeps the newest line in view
         addContent(thoughts);
     }
 
