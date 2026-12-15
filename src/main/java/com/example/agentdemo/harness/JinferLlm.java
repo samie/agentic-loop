@@ -139,7 +139,7 @@ public final class JinferLlm implements Llm, AutoCloseable {
         StringBuilder content = new StringBuilder();
         StringBuilder reasoning = new StringBuilder();
         List<Content.ToolCall> toolCalls = new ArrayList<>();
-        collect(reply.content(), content, reasoning, toolCalls, false);
+        collect(reply.content(), content, reasoning, toolCalls);
 
         String finishReason;
         if (!toolCalls.isEmpty()) finishReason = "tool_calls";
@@ -151,13 +151,12 @@ public final class JinferLlm implements Llm, AutoCloseable {
                 List.copyOf(toolCalls), reply, null, null, null);
     }
 
-    // A tool call can also appear inside the reasoning part, so walk the parts recursively.
     private static void collect(List<Content> parts, StringBuilder content, StringBuilder reasoning,
-                                List<Content.ToolCall> toolCalls, boolean inReasoning) {
+                                List<Content.ToolCall> toolCalls) {
         for (Content part : parts) {
             switch (part) {
-                case Content.Text t -> (inReasoning ? reasoning : content).append(t.text());
-                case Content.Reasoning r -> collect(r.content(), content, reasoning, toolCalls, true);
+                case Content.Text t -> content.append(t.text());
+                case Content.Reasoning r -> reasoning.append(r.text());
                 case Content.ToolCall call -> toolCalls.add(call);
                 default -> {} // tool results and media never appear in a generated reply
             }

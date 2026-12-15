@@ -102,7 +102,7 @@ public class ScriptedDemoApplication {
             }
             if (thinks) { // the reply carries its reasoning, like a real thinking model's
                 List<Content> parts = new java.util.ArrayList<>();
-                parts.add(new Content.Reasoning(List.of(new Content.Text(thought)), null));
+                parts.add(new Content.Reasoning(thought));
                 parts.addAll(reply.content());
                 reply = new Message(Role.ASSISTANT, parts);
                 output = "<think>" + thought + "</think>" + output;

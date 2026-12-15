@@ -179,7 +179,7 @@ public final class OpenAiLlm implements Llm, AutoCloseable {
             List<Content> parts = new ArrayList<>();
             String thought = reasoning.toString().strip();
             String answer = content.toString().strip();
-            if (!thought.isEmpty()) parts.add(new Content.Reasoning(List.of(new Content.Text(thought)), null));
+            if (!thought.isEmpty()) parts.add(new Content.Reasoning(thought));
             if (!answer.isEmpty()) parts.add(new Content.Text(answer));
             List<Content.ToolCall> toolCalls = calls.values().stream().map(PartialCall::toToolCall).toList();
             parts.addAll(toolCalls);

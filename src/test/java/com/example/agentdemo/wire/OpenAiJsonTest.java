@@ -20,7 +20,7 @@ class OpenAiJsonTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static final Message CALL = new Message(Role.ASSISTANT, List.of(
-            new Content.Reasoning(List.of(new Content.Text("use the calculator")), null),
+            new Content.Reasoning("use the calculator"),
             new Content.ToolCall("", "calculator", Map.of("expression", "17*23"))));
     private static final List<Message> CONVERSATION = List.of(
             Message.system("sys"), Message.user("What is 17 * 23?"), CALL,

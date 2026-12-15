@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class AgentTest {
 
     private static final Message TOOL_CALL = new Message(Role.ASSISTANT, List.of(
-            new Content.Reasoning(List.of(new Content.Text("I should use the calculator.")), null),
+            new Content.Reasoning("I should use the calculator."),
             new Content.ToolCall("", "calculator", Map.of("expression", "17*23"))));
     private static final Message STOP = Message.assistant("17 × 23 = 391.");
 
@@ -157,10 +157,10 @@ class AgentTest {
 
     @Test
     void flattensRepliesLikeTheOpenAiShape() {
-        // A tool call nested inside the reasoning part still counts as a tool call
-        Message nested = new Message(Role.ASSISTANT, List.of(new Content.Reasoning(List.of(
-                new Content.Text("thinking…"), new Content.ToolCall("", "current_time", Map.of())), null)));
-        ChatResponse response = JinferLlm.toResponse(nested, Generator.FinishReason.STOP);
+        // Reasoning and tool calls are split out of the reply parts; a tool call wins over "stop"
+        Message reply = new Message(Role.ASSISTANT, List.of(new Content.Reasoning("thinking…"),
+                new Content.ToolCall("", "current_time", Map.of())));
+        ChatResponse response = JinferLlm.toResponse(reply, Generator.FinishReason.STOP);
         assertEquals("tool_calls", response.finishReason());
         assertEquals("thinking…", response.reasoning());
         assertEquals("current_time", response.toolCalls().getFirst().name());

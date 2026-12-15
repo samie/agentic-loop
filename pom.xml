@@ -19,8 +19,8 @@
     <properties>
         <!-- jinfer needs Java 25 (Vector API + FFM) -->
         <java.version>25</java.version>
-        <vaadin.version>25.3.5</vaadin.version>
-        <jinfer.version>0.3.1</jinfer.version>
+        <vaadin.version>25.4.0</vaadin.version>
+        <jinfer.version>0.4.1</jinfer.version>
         <!-- Required at runtime by jinfer: Vector API kernels and native kernels -->
         <jinfer.jvm.args>--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jinfer.jvm.args>
     </properties>
@@ -53,6 +53,13 @@
         <dependency>
             <groupId>com.vaadin</groupId>
             <artifactId>vaadin-dev</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Dev mode only: share the running app through a Cloudflare quick tunnel, with a QR code for phones -->
+        <dependency>
+            <groupId>org.parttio</groupId>
+            <artifactId>dev-tunnel</artifactId>
+            <version>0.9.1</version>
             <optional>true</optional>
         </dependency>
 

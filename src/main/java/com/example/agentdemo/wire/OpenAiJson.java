@@ -159,9 +159,6 @@ public final class OpenAiJson {
         for (Content part : parts) {
             switch (part) {
                 case Content.Text t -> text.append(t.text());
-                case Content.Reasoning r -> r.content().stream()
-                        .filter(c -> c instanceof Content.ToolCall)
-                        .forEach(c -> calls.add((Content.ToolCall) c));
                 case Content.ToolCall call -> calls.add(call);
                 case Content.ToolResult result -> text.append(result.text());
                 default -> {}
