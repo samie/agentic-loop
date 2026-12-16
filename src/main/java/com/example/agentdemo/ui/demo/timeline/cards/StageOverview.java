@@ -22,7 +22,7 @@ public class StageOverview extends Composite<Div> {
         });
         readMore.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
 
-        Div header = new Div(new H4(stage.badge() + " " + stage.title()), readMore);
+        Div header = new Div(new H4(stage.label()), readMore);
         header.addClassName("stage-overview-header");
 
         Div overview = getContent();

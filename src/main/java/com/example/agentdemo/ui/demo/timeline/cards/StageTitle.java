@@ -17,17 +17,19 @@ public class StageTitle extends Composite<Span> {
 
     public StageTitle(LoopStage stage, String title) {
         this.stage = stage;
-        Span number = new Span(stage.badge());
-        number.addClassName("stage-number");
-        number.getElement().setAttribute("aria-hidden", "true");
-
         Span heading = getContent();
         heading.addClassName("stage-title");
-        heading.add(number, new Span(title));
+        if (!stage.badge().isEmpty()) { // Thinking has no number: it is optional, not a step
+            Span number = new Span(stage.badge());
+            number.addClassName("stage-number");
+            number.getElement().setAttribute("aria-hidden", "true");
+            heading.add(number);
+        }
+        heading.add(new Span(title));
         heading.getElement().setAttribute("tabindex", "0");
         heading.getElement().setAttribute("role", "button");
         heading.getElement().setAttribute("aria-label",
-                stage.badge() + " " + title + ": show where this step is in the loop");
+                (stage.badge() + " " + title).strip() + ": show where this step is in the loop");
 
         whereInTheLoop.setTarget(heading);
         whereInTheLoop.setOpenOnHover(true);
@@ -35,7 +37,7 @@ public class StageTitle extends Composite<Span> {
         whereInTheLoop.setOpenOnClick(true);
         whereInTheLoop.setPosition(PopoverPosition.BOTTOM_START);
         whereInTheLoop.setWidth("640px");
-        whereInTheLoop.setAriaLabel(stage.badge() + " " + stage.title() + " in the agentic loop");
+        whereInTheLoop.setAriaLabel(stage.label() + " in the agentic loop");
         whereInTheLoop.addOpenedChangeListener(e -> {
             if (e.isOpened()) showTheOverviewOnFirstOpen();
         });

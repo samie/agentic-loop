@@ -17,7 +17,7 @@ public class LoopStepsList extends Composite<OrderedList> {
         getContent().addClassName("steps");
         for (LoopStage stage : LoopStage.values()) {
             ListItem item = new ListItem(new Markdown(
-                    "**" + stage.badge() + " " + stage.title() + ".** " + stage.explanationMarkdown()));
+                    "**" + stage.label() + ".** " + stage.explanationMarkdown()));
             items.put(stage, item);
             getContent().add(item);
         }

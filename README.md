@@ -12,7 +12,7 @@ server, …) are offered too; see [Models behind an API](#models-behind-an-api).
 ![The agentic loop](docs/agentic-loop.svg)
 
 Other write-ups call this loop Perceive → Reason → Act → Observe: here that's ② request →
-③ thinking and the response → ④ tool calls → ⑤ observation. There's no separate "reflect" step:
+thinking and ③ response → ④ tool calls → ⑤ observation. There's no separate "reflect" step:
 the model reflects by reading the tool result in the next request.
 
 The demo after one question, with the **LLM settings** and **Agent settings** panels open
@@ -186,7 +186,7 @@ arrive as a `Map`, so there's no JSON string to decode.
 The UI is in `src/main/java/com/example/agentdemo/ui/`:
 
 - **Demo** (`demo/DemoView.java`): ask a question, then follow the loop in chronological order:
-  ① question → ② request → ③ thinking → response → the agent's decision → ④ tool call →
+  ① question → ② request → thinking (optional) → ③ response → the agent's decision → ④ tool call →
   ⑤ observation → … → ⑥ final answer, then a **loop summary** with the LLM statistics of
   every step (tokens in, reused and out, thinking tokens, read and write times, tokens/s)
   and their totals. The colors and numbers match the architecture diagram

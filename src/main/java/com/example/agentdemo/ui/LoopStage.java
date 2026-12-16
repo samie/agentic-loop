@@ -11,9 +11,13 @@ public enum LoopStage {
     REQUEST("②", "Request", """
             The agent sends the *whole* conversation plus a JSON Schema for every tool. \
             The model keeps no memory between calls, so every request repeats everything."""),
-    THINKING("③", "Thinking", """
-            Thinking models reason first, in a separate channel. Show it, but don't parse it, \
-            and don't send it back."""),
+    THINKING("", "Thinking", """
+            Optional, and not a step of the loop: thinking models reason first, in a separate \
+            channel, before they reply. Show it, but don't parse it, and don't send it back."""),
+    RESPONSE("③", "Response", """
+            The model's reply comes back to the agent: `content` (a text answer), `tool_calls` \
+            (tool names plus JSON arguments), or both, and a `finish_reason`. It is only structured \
+            output; the agent decides what happens next."""),
     TOOL_CALL("④", "Tool calls", """
             The reply ends with `finish_reason: "tool_calls"`: a tool name plus arguments. \
             The agent, not the model, runs the function."""),
@@ -33,8 +37,14 @@ public enum LoopStage {
         this.explanationMarkdown = explanationMarkdown;
     }
 
+    /** The stage number (① … ⑥), or "" for Thinking, which is optional and not a step of its own. */
     public String badge() {
         return badge;
+    }
+
+    /** The title with its number in front, when it has one. */
+    public String label() {
+        return badge.isEmpty() ? title : badge + " " + title;
     }
 
     public String title() {

@@ -2,6 +2,7 @@ package com.example.agentdemo.ui.demo.timeline.cards;
 
 import com.example.agentdemo.harness.ChatResponse;
 import com.example.agentdemo.ui.LoopRole;
+import com.example.agentdemo.ui.LoopStage;
 import com.example.agentdemo.wire.OpenAiJson;
 import com.qxotic.jinfer.chat.Message;
 import com.vaadin.flow.component.html.Div;
@@ -14,7 +15,7 @@ public class ResponseCard extends LoopCard {
     private Markdown answer;
 
     public ResponseCard(boolean streamed) {
-        super(LoopRole.LLM, "Response", "LLM → agent");
+        super(LoopRole.LLM, LoopStage.RESPONSE, "Response", "LLM → agent");
         this.streamed = streamed;
     }
 

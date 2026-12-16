@@ -199,6 +199,7 @@ vaadin-card.loop-card-compact:has(.stage-title) {
 .loop-diagram[data-highlight="question"] [data-stages]:not([data-stages~="question"]),
 .loop-diagram[data-highlight="request"] [data-stages]:not([data-stages~="request"]),
 .loop-diagram[data-highlight="thinking"] [data-stages]:not([data-stages~="thinking"]),
+.loop-diagram[data-highlight="response"] [data-stages]:not([data-stages~="response"]),
 .loop-diagram[data-highlight="tool-call"] [data-stages]:not([data-stages~="tool-call"]),
 .loop-diagram[data-highlight="observation"] [data-stages]:not([data-stages~="observation"]),
 .loop-diagram[data-highlight="final-answer"] [data-stages]:not([data-stages~="final-answer"]) {
