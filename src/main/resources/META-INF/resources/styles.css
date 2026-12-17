@@ -206,6 +206,37 @@ vaadin-card.loop-card-compact:has(.stage-title) {
   opacity: 0.15;
 }
 
+/* The numbered flow lines (① … ⑥) show which way the data moves: dashes run from the source to
+   the target while the line's step is highlighted in a demo card's diagram, or while the line or
+   its label is hovered in the architecture diagram. A falling dash offset moves dashes forward. */
+@keyframes loop-flow {
+  from { stroke-dashoffset: 14; }
+  to { stroke-dashoffset: 0; }
+}
+
+.loop-diagram[data-highlight="question"] .flow[data-flow="question"],
+.loop-diagram[data-highlight="request"] .flow[data-flow="request"],
+.loop-diagram[data-highlight="response"] .flow[data-flow="response"],
+.loop-diagram[data-highlight="tool-call"] .flow[data-flow="tool-call"],
+.loop-diagram[data-highlight="observation"] .flow[data-flow="observation"],
+.loop-diagram[data-highlight="final-answer"] .flow[data-flow="final-answer"],
+.architecture .loop-diagram g:has(> .flow):hover .flow {
+  stroke-dasharray: 9 5;
+  animation: loop-flow 0.6s linear infinite;
+}
+
+.architecture .loop-diagram g:has(> .flow) {
+  cursor: default;
+  pointer-events: bounding-box; /* the label and the gap around the thin line count as hovering it */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loop-diagram .flow {
+    animation: none !important;
+    stroke-dasharray: none !important;
+  }
+}
+
 .loop-card-flow {
   font-size: var(--aura-font-size-xs);
   color: var(--vaadin-text-color-secondary);

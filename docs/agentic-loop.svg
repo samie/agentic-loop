@@ -3,6 +3,10 @@
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#463a30"/>
     </marker>
+    <!-- Same head for the thicker numbered flow lines: markers scale with the stroke width -->
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#463a30"/>
+    </marker>
   </defs>
 
   <rect width="1180" height="500" fill="#fcf8f1"/>
@@ -98,13 +102,13 @@
 
   <!-- ① question -->
   <g data-stages="question">
-    <line x1="100" y1="180" x2="168" y2="180" stroke="#463a30" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <line x1="100" y1="180" x2="168" y2="180" class="flow" data-flow="question" stroke="#463a30" stroke-width="2.2" fill="none" marker-end="url(#arrow-flow)"/>
     <text x="134" y="170" text-anchor="middle" font-size="11" font-weight="600" fill="#2a221c">① question</text>
   </g>
 
   <!-- ② request -->
   <g data-stages="request">
-    <line x1="340" y1="180" x2="458" y2="180" stroke="#463a30" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <line x1="340" y1="180" x2="458" y2="180" class="flow" data-flow="request" stroke="#463a30" stroke-width="2.2" fill="none" marker-end="url(#arrow-flow)"/>
     <text x="400" y="170" text-anchor="middle" font-size="12" font-weight="600" fill="#2a221c">② request</text>
     <text x="400" y="200" text-anchor="middle" font-size="11" fill="#6e6153">messages +</text>
     <text x="400" y="214" text-anchor="middle" font-size="11" fill="#6e6153">tool schemas</text>
@@ -112,26 +116,26 @@
 
   <!-- ③ response -->
   <g data-stages="response tool-call final-answer">
-    <line x1="760" y1="180" x2="828" y2="180" stroke="#463a30" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <line x1="760" y1="180" x2="828" y2="180" class="flow" data-flow="response" stroke="#463a30" stroke-width="2.2" fill="none" marker-end="url(#arrow-flow)"/>
     <text x="795" y="170" text-anchor="middle" font-size="11" font-weight="600" fill="#2a221c">③ response</text>
   </g>
 
   <!-- ⑥ stop -->
   <g data-stages="final-answer">
-    <line x1="970" y1="180" x2="1023" y2="180" stroke="#463a30" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <line x1="970" y1="180" x2="1023" y2="180" class="flow" data-flow="final-answer" stroke="#463a30" stroke-width="2.2" fill="none" marker-end="url(#arrow-flow)"/>
     <text x="997" y="170" text-anchor="middle" font-size="11" font-weight="600" fill="#3a5232">⑥ "stop"</text>
   </g>
 
   <!-- ④ tool_calls -->
   <g data-stages="tool-call">
-    <line x1="900" y1="225" x2="900" y2="358" stroke="#463a30" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <line x1="900" y1="225" x2="900" y2="358" class="flow" data-flow="tool-call" stroke="#463a30" stroke-width="2.2" fill="none" marker-end="url(#arrow-flow)"/>
     <text x="910" y="290" font-size="12" font-weight="600" fill="#2a221c">④ "tool_calls"</text>
     <text x="910" y="306" font-size="11" fill="#6e6153">run each tool</text>
   </g>
 
   <!-- ⑤ observation, and the loop label -->
   <g data-stages="observation">
-    <polyline points="480,400 255,400 255,292" stroke="#463a30" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <polyline points="480,400 255,400 255,292" class="flow" data-flow="observation" stroke="#463a30" stroke-width="2.2" fill="none" marker-end="url(#arrow-flow)"/>
     <text x="367" y="392" text-anchor="middle" font-size="12" font-weight="600" fill="#2a221c">⑤ observation</text>
     <text x="367" y="418" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#6e6153">role: tool</text>
     <text x="367" y="438" text-anchor="middle" font-size="12" font-weight="600" fill="#6e6153">↻ ask again, ≤ max_steps</text>
