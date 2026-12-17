@@ -32,7 +32,7 @@ public record SystemPromptPreset(String name, String description, String systemP
             only when you have every result.""");
 
     public static final SystemPromptPreset DELEGATE = new SystemPromptPreset("Delegate",
-            "A coordinator that hands each side task to a sub-agent with its own loop.",
+            "A coordinator that hands each subtask to a sub-agent with its own loop.",
             """
             You are a coordinator. You never solve subtasks yourself: for each self-contained \
             subtask, call delegate once with complete instructions. The sub-agent has the \

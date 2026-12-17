@@ -14,7 +14,7 @@ import java.util.List;
 public class LoopSummaryCard extends LoopCard {
 
     public LoopSummaryCard(LoopStatistics statistics, long elapsedNanos) {
-        super(LoopRole.LLM, "Loop summary: the LLM statistics of this question",
+        super(LoopRole.LLM, "Loop summary: model statistics for this question",
                 plural(statistics.modelCalls(), "model call") + " · " + plural(statistics.toolCalls(), "tool call"));
         long modelNanos = statistics.modelTime().toNanos();
         explain("The whole question took " + duration(elapsedNanos) + ": the model worked for "
@@ -30,8 +30,8 @@ public class LoopSummaryCard extends LoopCard {
     private static Div perStepTable(LoopStatistics statistics) {
         Table table = new Table();
         table.addClassName("summary-table");
-        table.addHeaderRow("Step", "finish_reason", "Tokens in", "Reused", "Tokens out", "Thinking",
-                "Read time", "Write time", "Out tokens/s", "Step time");
+        table.addHeaderRow("Iteration", "finish_reason", "Input tokens", "Cached", "Output tokens", "Thinking",
+                "Prompt processing", "Generation", "Tokens/s", "Time");
         for (LoopStatistics.Step step : statistics.steps()) table.addRow(stepCells(step));
         table.addFooterRow("Total", "",
                 tokens(statistics.promptTokens()), tokens(statistics.cachedTokens()),
@@ -59,17 +59,18 @@ public class LoopSummaryCard extends LoopCard {
 
     private static UnorderedList highlights(LoopStatistics statistics) {
         UnorderedList list = new UnorderedList(
-                new ListItem("Prompt tokens: " + tokens(statistics.promptTokens()) + " sent in total, "
+                new ListItem("Input tokens: " + tokens(statistics.promptTokens()) + " sent in total, "
                         + tokens(statistics.cachedTokens()) + " of them ("
                         + String.format("%.0f%%", statistics.cachedShare() * 100)
-                        + ") reused from the previous call. The other " + tokens(statistics.readTokens())
-                        + " were read at " + rate(statistics.readTokensPerSecond()) + " tokens/s."),
+                        + ") cached from the previous call (the KV cache), so the model didn't process them again. "
+                        + "The other " + tokens(statistics.readTokens()) + " were processed at "
+                        + rate(statistics.readTokensPerSecond()) + " tokens/s (prompt processing, also called prefill)."),
                 new ListItem("Largest prompt: " + tokens(statistics.largestPrompt()) + " tokens, the conversation "
                         + "at its longest. Every request repeats the whole conversation, so the totals grow "
-                        + "with each step."),
+                        + "with each iteration."),
                 new ListItem("Generated: " + tokens(statistics.outputTokens()) + " tokens"
                         + (statistics.thinkingTokens() > 0 ? ", " + tokens(statistics.thinkingTokens()) + " of them thinking," : "")
-                        + " at " + rate(statistics.outputTokensPerSecond()) + " tokens/s on average."));
+                        + " at " + rate(statistics.outputTokensPerSecond()) + " tokens/s on average (generation, also called decode)."));
         if (statistics.delegations() > 0) {
             list.add(new ListItem(plural(statistics.delegations(), "delegate call") + " ran a sub-agent with its "
                     + "own model calls. Those run in their own loop and are not counted here."));

@@ -16,7 +16,7 @@ public class LoopStepSection extends Composite<Div> {
     LoopStepSection(int step, boolean streaming) {
         this.streaming = streaming;
         getContent().addClassName("loop-step");
-        getContent().add(Timeline.heading("Loop step " + step));
+        getContent().add(Timeline.heading("Iteration " + step));
         waiting.addClassName("waiting");
     }
 
@@ -36,15 +36,15 @@ public class LoopStepSection extends Composite<Div> {
     }
 
     void waitForTheModel() {
-        waiting.setText(streaming ? "⏳ The model is reading the prompt and generating its reply…"
-                : "⏳ The model is reading the prompt and generating its reply. Streaming is off, "
-                        + "so nothing appears until the reply is complete…");
+        waiting.setText(streaming ? "⏳ The model is processing the prompt and generating its response…"
+                : "⏳ The model is processing the prompt and generating its response. Streaming is off, "
+                        + "so nothing appears until the response is complete…");
         getContent().add(waiting);
     }
 
     /** The reply is complete; the waiting line stays until the response card takes its place. */
     void replyArrived() {
-        waiting.setText("✓ The model has replied.");
+        waiting.setText("✓ The model's response is complete.");
     }
 
     void stopWaiting() {

@@ -108,7 +108,7 @@ class AgentTest {
     void stopsAfterMaxSteps() {
         Agent agent = new Agent(new FakeLlm(TOOL_CALL, TOOL_CALL), "sys", List.of(Tools.CALCULATOR), 2);
         var error = assertThrows(IllegalStateException.class, () -> agent.run("q", ChatOptions.DEFAULTS, new Agent.Listener() {}));
-        assertEquals("Agent gave up after 2 steps", error.getMessage());
+        assertEquals("Agent gave up after 2 iterations", error.getMessage());
     }
 
     @Test

@@ -20,9 +20,9 @@ public class RequestCard extends LoopCard {
                        ModelInUse model, RequestHistory history) {
         super(LoopRole.AGENT, LoopStage.REQUEST, "Request", "agent → LLM");
         nativePrompt.add(dataBlock(model.remote()
-                ? "The API applies the chat template on its server, so the native prompt isn't visible here: "
+                ? "The API applies the chat template on its server, so the raw prompt isn't visible here: "
                         + "only the JSON goes over the wire."
-                : "The exact prompt appears here once the model has read it."));
+                : "The exact prompt appears here once the model has processed it."));
         int previousSize = history.previousRequestSize();
         boolean systemPromptEdited = history.systemPromptEditedSincePreviousRequest();
         int added = conversation.size() - previousSize + (systemPromptEdited ? 1 : 0);
@@ -37,7 +37,7 @@ public class RequestCard extends LoopCard {
                 OpenAiJson.newMessages(conversation, previousSize, systemPromptEdited),
                 "Full request: all " + conversation.size() + " messages, " + tools.size() + " tool schemas and the settings",
                 OpenAiJson.request(model.ref(), conversation, tools, options.orElse(model.recommended())));
-        addContent(formatTabs("OpenAI JSON", openAiJson, "Native prompt", nativePrompt));
+        addContent(formatTabs("OpenAI JSON", openAiJson, "Raw prompt", nativePrompt));
     }
 
     public void showNativePrompt(String prompt, String previousPrompt) {
@@ -58,9 +58,9 @@ public class RequestCard extends LoopCard {
     private static String whatIsNew(int step, int previousSize, boolean systemPromptEdited) {
         String what = previousSize == 0 ? "the system prompt and your question"
                 : step == 1 ? "the earlier conversation plus your new question"
-                : "the model's previous reply and the tool results";
+                : "the model's previous response and the tool results";
         if (systemPromptEdited) what += ". The system prompt was edited, so the first message differs and "
-                + "the model has to re-read everything (nothing can be reused from the cache)";
+                + "the model has to process everything again (nothing can be reused from the cache)";
         return what;
     }
 
@@ -77,8 +77,8 @@ public class RequestCard extends LoopCard {
         addIfSet(notes, "max thinking tokens", o.maxThinkingTokens(), null);
         if (o.timeout() != null) notes.add("timeout " + o.timeout().toSeconds() + " s");
         switch (o.toolChoice()) {
-            case ChatOptions.ToolChoice.Required r -> notes.add("tool_choice \"required\" (step 1 only)");
-            case ChatOptions.ToolChoice.Named n -> notes.add("tool_choice " + n.tool() + " (step 1 only)");
+            case ChatOptions.ToolChoice.Required r -> notes.add("tool_choice \"required\" (iteration 1 only)");
+            case ChatOptions.ToolChoice.Named n -> notes.add("tool_choice " + n.tool() + " (iteration 1 only)");
             default -> {}
         }
         return notes.isEmpty() ? "" : " Settings: " + String.join(", ", notes) + ".";

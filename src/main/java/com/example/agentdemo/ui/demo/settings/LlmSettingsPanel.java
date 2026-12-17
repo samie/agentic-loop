@@ -21,7 +21,7 @@ public class LlmSettingsPanel extends Composite<Details> {
 
     private static final String AUTO = "auto";
     private static final String REQUIRED = "required";
-    private static final String CAN_THINK_HELP = "Let the model reason before each step: slower, but shows its thoughts.";
+    private static final String CAN_THINK_HELP = "Let the model reason before each response: slower, but shows its reasoning.";
 
     private final Checkbox think = new Checkbox("Think");
     private final IntegerField maxThinkingTokens = new IntegerField("Max thinking tokens");
@@ -40,7 +40,7 @@ public class LlmSettingsPanel extends Composite<Details> {
     public LlmSettingsPanel() {
         think.setHelperText(CAN_THINK_HELP);
         think.addValueChangeListener(e -> enableWhatTheModelSupports());
-        maxThinkingTokens.setHelperText("Caps the thinking part of each reply.");
+        maxThinkingTokens.setHelperText("Caps the thinking part of each response.");
         maxThinkingTokens.setMin(16);
 
         temperature.setHelperText("Randomness. Lower = more predictable; tool calls usually work best low.");
@@ -54,13 +54,13 @@ public class LlmSettingsPanel extends Composite<Details> {
         seed.setHelperText("Same seed + same settings = same output. Empty = random.");
         seed.setPlaceholder("random");
 
-        maxOutputTokens.setHelperText("The reply stops after this many tokens (finish_reason \"length\").");
+        maxOutputTokens.setHelperText("The response stops after this many tokens (finish_reason \"length\").");
         maxOutputTokens.setMin(16);
-        timeoutSeconds.setHelperText("Give up on a reply that takes longer.");
+        timeoutSeconds.setHelperText("Give up on a response that takes longer.");
         timeoutSeconds.setMin(1);
         timeoutSeconds.setPlaceholder("none");
         toolChoice.setLabel("Tool choice");
-        toolChoice.setHelperText("Forces a tool call in loop step 1 only; later steps are \"auto\", "
+        toolChoice.setHelperText("Forces a tool call in iteration 1 only; later iterations are \"auto\", "
                 + "or the model could never answer.");
         toolChoice.setItemLabelGenerator(LlmSettingsPanel::toolChoiceLabel);
 

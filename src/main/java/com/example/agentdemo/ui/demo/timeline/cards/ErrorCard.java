@@ -6,7 +6,7 @@ public class ErrorCard extends LoopCard {
 
     public ErrorCard(RuntimeException error) {
         super(LoopRole.ERROR, "The loop stopped", "");
-        explain("The agent raises errors it can't hand back to the model.");
+        explain("Some errors can't be sent back to the model as a tool result, so the agent stops the loop.");
         addContent(dataBlock(String.valueOf(error.getMessage())));
     }
 }

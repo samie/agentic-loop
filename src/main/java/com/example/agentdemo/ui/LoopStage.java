@@ -12,20 +12,22 @@ public enum LoopStage {
             The agent sends the *whole* conversation plus a JSON Schema for every tool. \
             The model keeps no memory between calls, so every request repeats everything."""),
     THINKING("", "Thinking", """
-            Optional, and not a step of the loop: thinking models reason first, in a separate \
-            channel, before they reply. Show it, but don't parse it, and don't send it back."""),
+            Optional, and not a step of the loop: thinking models reason first, before they respond, \
+            and return that reasoning apart from the answer (`reasoning_content`). Show it, but \
+            don't parse it, and don't send it back."""),
     RESPONSE("③", "Response", """
-            The model's reply comes back to the agent: `content` (a text answer), `tool_calls` \
+            The model's response comes back to the agent: `content` (a text answer), `tool_calls` \
             (tool names plus JSON arguments), or both, and a `finish_reason`. It is only structured \
             output; the agent decides what happens next."""),
     TOOL_CALL("④", "Tool calls", """
-            The reply ends with `finish_reason: "tool_calls"`: a tool name plus arguments. \
-            The agent, not the model, runs the function."""),
+            The response ends with `finish_reason: "tool_calls"` and lists one or more calls, each \
+            a tool name plus JSON arguments. The agent, not the model, runs each function."""),
     OBSERVATION("⑤", "Observation", """
-            Each result is appended as a `tool` message, linked to its call, and the agent asks \
-            the model again (② once more), up to `max_steps` times."""),
+            Each tool result (the *observation*) is appended as a `tool` message, linked to its call. \
+            Then the next iteration of the loop starts at ②: the agent asks the model again, up to \
+            the *Max iterations* limit."""),
     FINAL_ANSWER("⑥", "Final answer", """
-            A reply with `finish_reason: "stop"` has no tool calls; its `content` is the answer.""");
+            A response with `finish_reason: "stop"` has no tool calls; its `content` is the answer.""");
 
     private final String badge;
     private final String title;

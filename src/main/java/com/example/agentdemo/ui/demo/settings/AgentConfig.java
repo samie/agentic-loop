@@ -12,7 +12,7 @@ public record AgentConfig(String systemPrompt, int maxSteps, Set<String> toolNam
     public static final String DEFAULT_SYSTEM_PROMPT = """
             You are a helpful assistant. Use the available tools whenever they help:
             the calculator for any arithmetic, current_time for dates and times,
-            and delegate for self-contained side tasks. Answer concisely.""";
+            and delegate for self-contained subtasks. Answer concisely.""";
     public static final int DEFAULT_MAX_STEPS = 10;
     public static final List<String> TOOL_NAMES = List.of("calculator", "current_time", "delegate");
 

@@ -87,7 +87,7 @@ public class Agent {
                 default -> throw new IllegalStateException("Unexpected finish_reason: " + response.finishReason());
             }
         }
-        throw new IllegalStateException("Agent gave up after " + maxSteps + " steps");
+        throw new IllegalStateException("Agent gave up after " + maxSteps + " iterations");
     }
 
     /** Errors become observations, so the model can correct itself on the next step. */

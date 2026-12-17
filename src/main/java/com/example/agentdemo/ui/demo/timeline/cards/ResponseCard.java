@@ -35,7 +35,7 @@ public class ResponseCard extends LoopCard {
         explain(whatTheModelDid(response));
         addContent(formatTabs(
                 "OpenAI JSON", dataBlock(OpenAiJson.response(requestConversation, response)),
-                "Native output", new Div(
+                "Raw output", new Div(
                         dataLabel("Exactly what the model wrote, special tokens included"),
                         dataBlock(response.nativeOutput() != null ? response.nativeOutput()
                                 : "Not visible: the API parses the model's output on its server and returns only JSON."))));

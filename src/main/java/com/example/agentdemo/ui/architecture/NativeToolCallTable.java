@@ -8,7 +8,7 @@ public class NativeToolCallTable extends Composite<Table> {
 
     public NativeToolCallTable() {
         Table table = getContent();
-        table.addHeaderRow("Native style", "Example", "Used by");
+        table.addHeaderRow("Tool-call syntax", "Example", "Used by");
         style("JSON in tags",
                 "<tool_call>{\"name\":\"calculator\",\"arguments\":{\"expression\":\"17*23\"}}</tool_call>",
                 "Granite, Qwen2.5/3, Hermes-style");

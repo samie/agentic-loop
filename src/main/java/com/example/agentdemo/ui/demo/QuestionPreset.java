@@ -18,8 +18,8 @@ public record QuestionPreset(String name, String question, SystemPromptPreset wo
             new QuestionPreset("Time and math",
                     "Tell me the current UTC time, and how many seconds are in 3 days, 7 hours and 12 minutes.",
                     SystemPromptPreset.TWO_TOOLS),
-            new QuestionPreset("Two side tasks",
-                    "Do two side tasks and summarize both results: (1) find the current time in New York, "
+            new QuestionPreset("Two subtasks",
+                    "Do two subtasks and summarize both results: (1) find the current time in New York, "
                             + "(2) compute 2^20 - 1.",
                     SystemPromptPreset.DELEGATE));
 

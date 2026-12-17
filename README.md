@@ -11,14 +11,15 @@ server, …) are offered too; see [Models behind an API](#models-behind-an-api).
 
 ![The agentic loop](docs/agentic-loop.svg)
 
-Other write-ups call this loop Perceive → Reason → Act → Observe: here that's ② request →
-thinking and ③ response → ④ tool calls → ⑤ observation. There's no separate "reflect" step:
+Other write-ups call this loop Perceive → Reason → Act → Observe. Here, Perceive is ② request
+(the model reads the conversation), Reason is thinking and ③ response, Act is ④ tool calls, and
+Observe is ⑤ observation. There's no separate "reflect" step:
 the model reflects by reading the tool result in the next request.
 
 The demo after one question, with the **LLM settings** and **Agent settings** panels open
 (taken with the [scripted model](#where-things-are)):
 
-![Screenshot of the demo: settings panels open, then the two loop steps of one question](docs/screenshot.png)
+![Screenshot of the demo: settings panels open, then the two loop iterations of one question](docs/screenshot.png)
 
 ## Requirements
 
@@ -95,14 +96,14 @@ OPENAI_API_KEY=none OPENAI_BASE_URL=http://localhost:8081/v1 mvn spring-boot:run
 | `OPENAI_MODELS` | – | comma-separated model ids; empty lists every model the API returns at `GET /models` |
 
 The request is exactly the OpenAI JSON shown in the request card. The API applies the chat
-template and parses the output on its server, so the **Native prompt / output** tabs stay empty.
+template and parses the output on its server, so the **Raw prompt / output** tabs stay empty.
 `top_k`, `min_p` and Think (`chat_template_kwargs`) are llama.cpp / vLLM extensions: leave them
 empty for OpenAI or x.ai, which reject unknown fields. Some OpenAI models also reject
-`temperature` or `max_tokens`; the error card shows the API's reply.
+`temperature` or `max_tokens`; the error card shows the API's response.
 
-**Think** (in LLM settings) lets the model reason before each step, shown as its own
+**Think** (in LLM settings) lets the model reason before each response, shown as its own
 Thinking card. It is enabled only for models with an optional thinking mode, and
-it makes every step much slower: the model often writes hundreds of thinking
+it makes every iteration much slower: the model often writes hundreds of thinking
 tokens before calling a tool. A model that always thinks shows Think checked and
 locked.
 
@@ -113,28 +114,28 @@ Two collapsed panels below the question box tune this browser tab, from the next
 choice); **Agent settings** are what your code does (system prompt, loop, tools, streaming).
 Each panel has its own reset button.
 
-- **Agent:** the system prompt, the maximum number of loop steps, and which tools the model may
+- **Agent:** the system prompt, the maximum number of loop iterations, and which tools the model may
   call. An edited system prompt replaces the first message of the running conversation; the
   system prompt is just a message. The next request then can't reuse the prompt cache, so it's
   slower.
 - **System prompt presets:** five buttons under the system prompt replace it (and enable all
   tools): **Default**; **Calculator** (forbids mental arithmetic); **Clock** (doesn't know the
   time, so `current_time` once per place); **Two tools** (plans `current_time` and calculator
-  calls together); **Delegate** (a coordinator that hands side tasks to sub-agents). Sub-agents
+  calls together); **Delegate** (a coordinator that hands subtasks to sub-agents). Sub-agents
   always get their own short worker prompt, since the main prompt may tell the model to
   delegate, which a sub-agent can't.
 - **Example questions:** the buttons under the question box fill in a question and nothing
   else. Each one's tooltip names the system prompt it works best with, e.g. "Two time zones"
   with **Clock**.
 - **Streaming:** on by default, so thinking and answer text appear token by token. Off, nothing
-  appears until the reply is complete, which is how a plain request/response API call behaves.
+  appears until the response is complete, which is how a plain request/response API call behaves.
   The model generates the same either way; the request JSON shows it as `"stream"`.
 - **Thinking:** Think, and a cap on thinking tokens (for models that can think).
 - **Sampling:** temperature, top-p, top-k, min-p and seed. Empty fields use the model's
   recommended values, shown as placeholders.
 - **Limits and tool choice:** max output tokens, a timeout, and `tool_choice` (auto, required,
-  or one specific tool). A forced tool choice applies to loop step 1 only, since a model forced
-  to call a tool on every step could never answer.
+  or one specific tool). A forced tool choice applies to iteration 1 only, since a model forced
+  to call a tool in every iteration could never answer.
 
 Each request card lists the settings that differ from the model's defaults, and its OpenAI JSON
 shows them as the usual fields (`temperature`, `top_p`, `max_tokens`, `seed`, `tool_choice`;
@@ -142,7 +143,7 @@ shows them as the usual fields (`temperature`, `top_p`, `max_tokens`, `seed`, `t
 
 ### Speed
 
-Every model step logs one line, so you can compare models and settings:
+Every model call logs one line, so you can compare models and settings:
 
 ```
 LFM2.5-1.2B-Instruct-Q4_K_M.gguf: prompt 412 tok (380 cached) in 0.21 s · generated 37 tok (0 thinking) at 41.3 tok/s
@@ -170,7 +171,7 @@ Everything about the loop is in `src/main/java/com/example/agentdemo/harness/`:
 | File                | Concept from the guide                                         |
 |---------------------|----------------------------------------------------------------|
 | `Agent.java`        | **The loop**: Thought → Tool call → Observation                |
-| `Llm.java`          | The LLM as the loop sees it: conversation + tools in, reply out |
+| `Llm.java`          | The LLM as the loop sees it: conversation + tools in, response out |
 | `JinferLlm.java`    | The LLM, running in this JVM: jinfer `ChatEngine`, streaming   |
 | `OpenAiLlm.java`    | The LLM, behind an OpenAI-compatible HTTP API: JSON + server-sent events |
 | `ChatResponse.java` | `finish_reason`, `content`, `reasoning`, `tool_calls`          |
@@ -187,8 +188,9 @@ The UI is in `src/main/java/com/example/agentdemo/ui/`:
 
 - **Demo** (`demo/DemoView.java`): ask a question, then follow the loop in chronological order:
   ① question → ② request → thinking (optional) → ③ response → the agent's decision → ④ tool call →
-  ⑤ observation → … → ⑥ final answer, then a **loop summary** with the LLM statistics of
-  every step (tokens in, reused and out, thinking tokens, read and write times, tokens/s)
+  ⑤ observation → … → ⑥ final answer, then a **loop summary** with the model statistics of
+  every iteration (input, cached and output tokens, thinking tokens, prompt processing and
+  generation times, tokens/s)
   and their totals. The colors and numbers match the architecture diagram
   (`LoopRole.java`, `LoopStage.java`). Hover or tab to a number to see that step in the
   diagram, with the other parts dimmed and a link to its explanation in the Architecture tab. Every request and response shows the data that
@@ -196,7 +198,7 @@ The UI is in `src/main/java/com/example/agentdemo/ui/`:
   - **OpenAI JSON**: the same data in the OpenAI Chat Completions shape most developers
     know (`wire/OpenAiJson.java`). For a model in this JVM nothing is sent over HTTP; for a
     model behind an API this is the request body that is sent.
-  - **Native prompt / output**: the exact text the model reads and writes, special tokens
+  - **Raw prompt / output**: the exact text the model reads and writes, special tokens
     included, e.g. LFM2.5's `<|tool_call_start|>[calculator(expression="…")]<|tool_call_end|>`.
 
   Requests show only what's new since the previous call; the full request is one click away.
@@ -211,7 +213,7 @@ Each part of the screen is its own component, named after what it shows:
 | `demo/ModelPicker`, `demo/QuestionBox`, `demo/RoleLegend` | the model selector, the question field, the color legend |
 | `demo/settings/LlmSettingsPanel`, `AgentSettingsPanel` | the two settings panels |
 | `demo/PresetBar` with `demo/QuestionPreset`, `demo/settings/SystemPromptPreset` | the example questions under the question box and the system prompt presets |
-| `demo/timeline/Timeline` → `QuestionRun` → `LoopStepSection` | the conversation, one question, one loop step |
+| `demo/timeline/Timeline` → `QuestionRun` → `LoopStepSection` | the conversation, one question, one loop iteration |
 | `META-INF/resources/timeline-follow.js` | keeps the newest card in view while the reader is at the bottom; scrolling up to read stops it |
 | `demo/timeline/cards/StageTitle`, `StageOverview`, `ui/LoopDiagram` | the card title with its ①–⑥ number, its popover, and the inline diagram that dims all but one step (`data-stages` groups in `docs/agentic-loop.svg`) |
 | `demo/timeline/cards/*Card` | one card per event: `QuestionCard`, `RequestCard`, `ThinkingCard`, `ResponseCard`, `DecisionCard`, `ToolCallCard`, `ObservationCard`, `StepStatsCard`, `FinalAnswerCard`, `ErrorCard`, `LoopSummaryCard` |
@@ -230,7 +232,7 @@ mvn spring-boot:test-run -Dspring-boot.run.main-class=com.example.agentdemo.Scri
     -Djinfer.jvm.args=--enable-native-access=ALL-UNNAMED
 ```
 
-Its native text imitates LFM2.5's chat format; it doesn't come from a real model.
+Its raw text imitates LFM2.5's chat format; it doesn't come from a real model.
 
 ## Credits
 

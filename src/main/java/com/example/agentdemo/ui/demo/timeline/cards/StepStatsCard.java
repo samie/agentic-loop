@@ -8,20 +8,20 @@ import com.vaadin.flow.component.html.Span;
 public class StepStatsCard extends LoopCard {
 
     public StepStatsCard(int step, long stepNanos, long elapsedNanos, ChatResponse.Usage usage) {
-        super(LoopRole.AGENT, "⏱ Loop step " + step + " took " + duration(stepNanos),
+        super(LoopRole.AGENT, "⏱ Iteration " + step + " took " + duration(stepNanos),
                 "🕒 Elapsed time " + duration(elapsedNanos));
         compact();
         if (usage == null) return;
         long modelNanos = usage.modelTime().toNanos();
         explain("Model " + duration(modelNanos) + " · agent and tools " + duration(Math.max(0, stepNanos - modelNanos)));
         addContent(
-                statsLine("→", "In to the model: " + usage.promptTokens() + " tokens", usage.cachedTokens() > 0
-                        ? usage.cachedTokens() + " reused from the previous call, the rest read in "
+                statsLine("→", "Input to the model: " + usage.promptTokens() + " tokens", usage.cachedTokens() > 0
+                        ? usage.cachedTokens() + " cached from the previous call, the rest processed in "
                                 + duration(usage.promptTime().toNanos())
-                        : "read in " + duration(usage.promptTime().toNanos())),
-                statsLine("←", "Out of the model: " + usage.outputTokens() + " tokens",
+                        : "processed in " + duration(usage.promptTime().toNanos())),
+                statsLine("←", "Output from the model: " + usage.outputTokens() + " tokens",
                         (usage.thinkingTokens() > 0 ? usage.thinkingTokens() + " of them thinking, " : "")
-                                + String.format("%.1f tokens/s", usage.tokensPerSecond())));
+                                + String.format("generated at %.1f tokens/s", usage.tokensPerSecond())));
     }
 
     private static Div statsLine(String arrow, String what, String detail) {

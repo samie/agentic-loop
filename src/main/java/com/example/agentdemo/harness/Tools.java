@@ -48,7 +48,7 @@ public final class Tools {
     public static Tool delegate(Llm llm, String systemPrompt, List<Tool> subAgentTools, int maxSteps) {
         return new Tool(
                 "delegate",
-                "Give a self-contained side task to a fresh sub-agent that has the same tools as you "
+                "Give a self-contained subtask to a fresh sub-agent that has the same tools as you "
                         + "(except delegate). It cannot see this conversation, so include all needed context. "
                         + "Only its final answer comes back.",
                 Map.of("type", "object",

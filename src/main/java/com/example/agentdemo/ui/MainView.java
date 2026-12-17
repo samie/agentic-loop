@@ -16,7 +16,7 @@ import com.vaadin.flow.router.Route;
 import java.util.Map;
 
 @Route("")
-@PageTitle("Agentic loop demo")
+@PageTitle("The agentic loop, step by step")
 public class MainView extends VerticalLayout implements BeforeEnterObserver {
 
     private static final String TAB = "tab";
@@ -36,7 +36,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver {
         tabs.addSelectedChangeListener(e -> {
             if (e.isFromClient()) keepTheSelectedTabInTheUrl();
         });
-        add(new H2("Agentic loop demo"), tabs);
+        add(new H2("The agentic loop, step by step"), tabs);
     }
 
     public static void showArchitecture(LoopStage stage) {

@@ -22,7 +22,7 @@ public class QuestionBox extends Composite<Div> {
         question.setWidthFull();
         question.setMinRows(2);
         question.setMaxRows(6);
-        question.setHelperText("Enter asks, Shift+Enter adds a new line.");
+        question.setHelperText("Enter sends, Shift+Enter adds a new line.");
 
         Button ask = new Button();
         ask.addThemeVariants(ButtonVariant.PRIMARY);
